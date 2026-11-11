@@ -1,0 +1,15 @@
+{
+  "lab": 6,
+  "pages": 13,
+  "source_files": 18,
+  "diagrams": 3,
+  "missing_docx": [],
+  "missing_rendered_code": [],
+  "outside_safe_margins": [],
+  "images_outside": [],
+  "blank_pages": [],
+  "sha256": "0324e7248e4d93e9f39c42f6a698e3ec84c899884d411efb36bb5a833df0cb17",
+  "visual_review": "Все страницы просмотрены в полном разрешении после экспорта из Microsoft Word. Ошибок вёрстки не обнаружено.",
+  "template": "ЛР1: Times New Roman 14, Consolas 9.5, исходные поля, подписи и номера страниц. Таблицы результатов — по примеру ЛР2.",
+  "source_and_render_match": true
+}
