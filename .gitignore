@@ -17,3 +17,6 @@ credentials.json
 ММАД/photo_2026-10-01_12-34-46.jpg
 # Generated demo output (reference XML is in samples)
 ТКПО/ЛР3/article.xml
+
+# Java compiler output
+*.class
