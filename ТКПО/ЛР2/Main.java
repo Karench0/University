@@ -1,199 +1,144 @@
-import java.time.LocalDate;
 import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
-        if (args.length > 0 && args[0].equals("--test")) {
-            tests(); summary(); return;
-        }
-        CatalogService catalog = new CatalogService(new MemoryProductRepository());
-        Toy toy = new Toy(1, "Конструктор", 2490, 6);
-        Television tv = new Television(2, "Vision 55", 52990, 55, "4K UHD");
-        Milk milk = new Milk(3, "Фермерское", 119.90, 3.2, LocalDate.of(2026, 11, 20));
-        catalog.register(toy); catalog.register(tv); catalog.register(milk);
-        for (String text : catalog.descriptions()) System.out.println(text);
-        System.out.printf(Locale.ROOT, "Всего: %.2f руб.%n", catalog.totalPrice());
-        System.out.println(toy.play()); System.out.println(tv.showImage());
-        System.out.println("Молоко просрочено на 11.11.2026: "
-                + milk.isExpired(LocalDate.of(2026, 11, 11)));
-    }
-
-    static void tests() {
-        Product[] products = {
-            new Toy(1, "Игрушка", 100, 0),
-            new Television(2, "ТВ", 200, 40, "HD"),
-            new Milk(3, "Молоко", 50, 3, LocalDate.of(2026, 11, 11))
-        };
-        CatalogService c = new CatalogService(new MemoryProductRepository());
-        for (Product p : products) c.register(p);
-        near(350, c.totalPrice(), "LSP: сумма всех наследников");
-        check(c.descriptions().size() == 3, "полиморфные описания");
-        check(((Playable) products[0]).play().contains("Игрушка"), "узкий интерфейс Playable");
-        check(((Displayable) products[1]).showImage().contains("HD"), "Displayable");
-        Expirable m = (Expirable) products[2];
-        check(!m.isExpired(LocalDate.of(2026, 11, 11)), "срок в день окончания");
-        check(m.isExpired(LocalDate.of(2026, 11, 12)), "срок истёк");
-        ProductRepository substitute = new FixedRepository(products);
-        near(350, new CatalogService(substitute).totalPrice(), "DIP: другая реализация репозитория");
-        badState(() -> c.register(new Toy(1, "Дубликат", 1, 1)), "повторный ID");
-        for (double value : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY}) {
-            badArgument(() -> new Toy(5, "Товар", value, 1), "недопустимая цена");
-        }
-        badArgument(() -> new Toy(0, "Товар", 1, 1), "нулевой ID");
-        badArgument(() -> new Toy(1, " ", 1, 1), "пустое название");
-        badArgument(() -> new Toy(1, "Товар", 1, -1), "отрицательный возраст");
-        badArgument(() -> new Toy(1, "Товар", 1, 19), "возраст выше 18");
-        badArgument(() -> new Television(1, "ТВ", 0, 0, "HD"), "нулевая диагональ");
-        badArgument(() -> new Television(1, "ТВ", 0, 10, ""), "пустое разрешение");
-        badArgument(() -> new Milk(1, "Молоко", 0, 101, LocalDate.now()), "жирность выше 100");
-        badArgument(() -> new Milk(1, "Молоко", 0, Double.NaN, LocalDate.now()), "NaN жирности");
-        badArgument(() -> new Milk(1, "Молоко", 0, 3, null), "дата отсутствует");
-        badArgument(() -> new CatalogService(null), "нет репозитория");
-        MemoryProductRepository repository = new MemoryProductRepository();
-        repository.add(products[0]); repository.all().clear();
-        check(repository.all().size() == 1, "репозиторий выдаёт копию");
-        near(0, new Toy(4, "Бесплатно", 0, 18).getPrice(), "нулевая цена допустима");
-    }
-
-    static int checks;
-    static void check(boolean value, String name) {
-        if (!value) throw new AssertionError(name);
-        checks++;
-        System.out.println("PASS: " + name);
-    }
-    static void near(double expected, double actual, String name) {
-        check(Double.isFinite(actual) && Math.abs(expected - actual)
-                <= 1e-8 * Math.max(1, Math.abs(expected)), name);
-    }
-    static void badArgument(Runnable action, String name) {
-        try { action.run(); }
-        catch (IllegalArgumentException ex) { check(true, name); return; }
-        throw new AssertionError("Не отклонён аргумент: " + name);
-    }
-    static void badState(Runnable action, String name) {
-        try { action.run(); }
-        catch (IllegalStateException ex) { check(true, name); return; }
-        throw new AssertionError("Не отклонена операция: " + name);
-    }
-    static void summary() {
-        System.out.println("Проверок: " + checks + ". Ошибок: 0.");
+        BuildingService service = new BuildingService(new MemoryBuildingRegistry());
+        Theater theater = new Theater(1, "Городской театр", "Театральная, 1", 1500, 200);
+        ProductionBuilding factory = new ProductionBuilding(2, "Корпус А", "Заводская, 7", 10000, 100);
+        Hotel hotel = new Hotel(3, "Центральная", "Мира, 10", 1250, 40);
+        service.register(theater); service.register(factory); service.register(hotel);
+        TicketSales boxOffice = theater;
+        Production workshop = factory;
+        RoomBooking reception = hotel;
+        boxOffice.sellTickets(2); workshop.produce(50); reception.bookRooms(3);
+        for (String description : service.descriptions()) System.out.println(description);
+        System.out.printf(Locale.ROOT, "Общая площадь: %.2f м2%n", service.totalArea());
+        System.out.println("Свободных мест в театре: " + theater.getAvailableSeats());
+        System.out.println("Произведено единиц: " + factory.getProducedUnits());
+        System.out.println("Свободных номеров: " + hotel.getAvailableRooms());
+        reception.releaseRooms(1);
+        System.out.println("После освобождения номера: " + hotel.getAvailableRooms());
     }
 }
 
-interface ProductInfo {
-    double getPrice();
+interface BuildingInfo {
+    int getId();
+    String getName();
+    double getArea();
     String description();
 }
-interface Playable { String play(); }
-interface Displayable { String showImage(); }
-interface Expirable { boolean isExpired(LocalDate date); }
+interface TicketSales { void sellTickets(int count); }
+interface Production { void produce(int units); }
+interface RoomBooking { void bookRooms(int count); void releaseRooms(int count); }
 
-abstract class Product implements ProductInfo {
+abstract class Building implements BuildingInfo {
     private final int id;
-    private final String name;
-    private final double price;
-    Product(int id, String name, double price) {
-        if (id <= 0 || name == null || name.isBlank()
-                || !Double.isFinite(price) || price < 0)
-            throw new IllegalArgumentException("Неверные данные товара.");
-        this.id = id; this.name = name; this.price = price;
+    private final String name, address;
+    private final double area;
+    Building(int id, String name, String address, double area) {
+        if (id <= 0 || name == null || name.isBlank() || address == null || address.isBlank()
+                || !Double.isFinite(area) || area <= 0 || area > 1_000_000_000)
+            throw new IllegalArgumentException("Неверные данные сооружения.");
+        this.id = id; this.name = name; this.address = address; this.area = area;
     }
-    int getId() { return id; }
-    String getName() { return name; }
-    public double getPrice() { return price; }
+    public int getId() { return id; }
+    public String getName() { return name; }
+    String getAddress() { return address; }
+    public double getArea() { return area; }
     public abstract String description();
+    static void positive(int value) {
+        if (value <= 0) throw new IllegalArgumentException("Количество должно быть положительным.");
+    }
 }
 
-class Toy extends Product implements Playable {
-    private final int minimumAge;
-    Toy(int id, String name, double price, int minimumAge) {
-        super(id, name, price);
-        if (minimumAge < 0 || minimumAge > 18)
-            throw new IllegalArgumentException("Возраст: 0..18.");
-        this.minimumAge = minimumAge;
+class Theater extends Building implements TicketSales {
+    private final int seats;
+    private int sold;
+    Theater(int id, String name, String address, double area, int seats) {
+        super(id, name, address, area); positive(seats); this.seats = seats;
+    }
+    int getAvailableSeats() { return seats - sold; }
+    public void sellTickets(int count) {
+        positive(count);
+        if (count > getAvailableSeats()) throw new IllegalStateException("Недостаточно свободных мест.");
+        sold += count;
     }
     public String description() {
-        return "Игрушка " + getName() + ", от " + minimumAge + " лет, " + getPrice() + " руб.";
+        return "Театр " + getName() + ", " + getAddress() + ", " + getArea() + " м2, мест: " + seats;
     }
-    public String play() { return "Игрушка " + getName() + " готова к игре."; }
 }
 
-class Television extends Product implements Displayable {
-    private final double diagonal;
-    private final String resolution;
-    Television(int id, String name, double price, double diagonal, String resolution) {
-        super(id, name, price);
-        if (!Double.isFinite(diagonal) || diagonal <= 0
-                || resolution == null || resolution.isBlank())
-            throw new IllegalArgumentException("Неверные параметры телевизора.");
-        this.diagonal = diagonal; this.resolution = resolution;
+class ProductionBuilding extends Building implements Production {
+    private final int maxBatchSize;
+    private long produced;
+    ProductionBuilding(int id, String name, String address, double area, int maxBatchSize) {
+        super(id, name, address, area); positive(maxBatchSize); this.maxBatchSize = maxBatchSize;
+    }
+    long getProducedUnits() { return produced; }
+    public void produce(int units) {
+        positive(units);
+        if (units > maxBatchSize) throw new IllegalStateException("Превышен размер партии.");
+        produced = Math.addExact(produced, units);
     }
     public String description() {
-        return "Телевизор " + getName() + ", " + diagonal + " дюймов, "
-                + resolution + ", " + getPrice() + " руб.";
+        return "Производственный корпус " + getName() + ", " + getAddress() + ", " + getArea()
+                + " м2, партия до " + maxBatchSize;
     }
-    public String showImage() { return getName() + " показывает " + resolution; }
 }
 
-class Milk extends Product implements Expirable {
-    private final double fat;
-    private final LocalDate expiration;
-    Milk(int id, String name, double price, double fat, LocalDate expiration) {
-        super(id, name, price);
-        if (!Double.isFinite(fat) || fat < 0 || fat > 100 || expiration == null)
-            throw new IllegalArgumentException("Неверные параметры молока.");
-        this.fat = fat; this.expiration = expiration;
+class Hotel extends Building implements RoomBooking {
+    private final int rooms;
+    private int occupied;
+    Hotel(int id, String name, String address, double area, int rooms) {
+        super(id, name, address, area); positive(rooms); this.rooms = rooms;
+    }
+    int getAvailableRooms() { return rooms - occupied; }
+    public void bookRooms(int count) {
+        positive(count);
+        if (count > getAvailableRooms()) throw new IllegalStateException("Недостаточно свободных номеров.");
+        occupied += count;
+    }
+    public void releaseRooms(int count) {
+        positive(count);
+        if (count > occupied) throw new IllegalStateException("Нельзя освободить больше занятых номеров.");
+        occupied -= count;
     }
     public String description() {
-        return "Молоко " + getName() + ", " + fat + "%, до " + expiration
-                + ", " + getPrice() + " руб.";
-    }
-    public boolean isExpired(LocalDate date) {
-        if (date == null) throw new IllegalArgumentException("Нет даты проверки.");
-        return date.isAfter(expiration);
+        return "Гостиница " + getName() + ", " + getAddress() + ", " + getArea() + " м2, номеров: " + rooms;
     }
 }
 
-interface ProductRepository {
-    void add(Product product);
-    List<Product> all();
+interface BuildingRegistry {
+    void add(Building building);
+    List<Building> all();
 }
 
-class MemoryProductRepository implements ProductRepository {
-    private final List<Product> products = new ArrayList<>();
-    public void add(Product product) {
-        if (product == null) throw new IllegalArgumentException("Нет товара.");
-        for (Product old : products) {
-            if (old.getId() == product.getId()) throw new IllegalStateException("ID уже есть.");
-        }
-        products.add(product);
+class MemoryBuildingRegistry implements BuildingRegistry {
+    private final List<Building> buildings = new ArrayList<>();
+    public void add(Building building) {
+        if (building == null) throw new IllegalArgumentException("Нет сооружения.");
+        for (Building existing : buildings)
+            if (existing.getId() == building.getId()) throw new IllegalStateException("ID уже зарегистрирован.");
+        buildings.add(building);
     }
-    public List<Product> all() { return new ArrayList<>(products); }
+    public List<Building> all() { return new ArrayList<>(buildings); }
 }
 
-class CatalogService {
-    private final ProductRepository repository;
-    CatalogService(ProductRepository repository) {
-        if (repository == null) throw new IllegalArgumentException("Нет репозитория.");
-        this.repository = repository;
+class BuildingService {
+    private final BuildingRegistry registry;
+    BuildingService(BuildingRegistry registry) {
+        if (registry == null) throw new IllegalArgumentException("Нет реестра.");
+        this.registry = registry;
     }
-    void register(Product product) { repository.add(product); }
-    double totalPrice() {
+    void register(Building building) { registry.add(building); }
+    double totalArea() {
         double total = 0;
-        for (ProductInfo p : repository.all()) total += p.getPrice();
+        for (BuildingInfo building : registry.all()) total += building.getArea();
         return total;
     }
     List<String> descriptions() {
         List<String> result = new ArrayList<>();
-        for (ProductInfo p : repository.all()) result.add(p.description());
+        for (BuildingInfo building : registry.all()) result.add(building.description());
         return result;
     }
-}
-
-// Тестовая замена репозитория показывает зависимость сервиса от интерфейса.
-class FixedRepository implements ProductRepository {
-    private final List<Product> products;
-    FixedRepository(Product[] source) { products = new ArrayList<>(Arrays.asList(source)); }
-    public void add(Product product) { products.add(product); }
-    public List<Product> all() { return new ArrayList<>(products); }
 }
