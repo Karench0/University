@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+state "Покой\nIdleState" as Idle
+state "Движение\nMovingState" as Moving
+state "Перегружен\nOverloadedState" as Overloaded
+state "Нет питания\nNoPowerState" as Off
+state "Авария\nEmergencyState" as Emergency
+[*] --> Idle
+Idle --> Moving : Call(floor) [floor != CurrentFloor]
+Idle --> Overloaded : Load(mass) [Cargo > Capacity]
+Overloaded --> Idle : Unload(mass) [Cargo <= Capacity]
+Moving --> Idle : Advance() [достигнута цель]
+Moving --> Off : Advance() [случайный сбой]
+Off --> Moving : RestorePower() [цель не достигнута]
+Off --> Idle : RestorePower() [цель достигнута]
+Moving --> Emergency : Load(mass) или Unload(mass)
+note bottom of Emergency
+Авария фиксируется до вмешательства техника.
+Ремонт вне модели; операции отклоняются.
+end note
+note right of Moving
+Advance(): один этаж.
+Отключение проверяется до шага.
+Call() в движении отклоняется.
+end note
+@enduml

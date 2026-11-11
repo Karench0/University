@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+participant Program as P
+participant TourOptions as O
+participant TourFacade as F
+participant BeachHoliday as B
+participant TourTariff as T
+P -> O : new(7, Turkey, 4, AllInclusive)
+O -> O : проверка параметров
+P -> F : Calculate(Beach, options)
+F -> B : Calculate(options)
+B -> T : Calculate(options, 500)
+T -> T : (10000 + 7*(4*700+1800+500))*1.2
+T --> B : 54840 рублей
+B --> F : 54840
+F --> P : 54840
+@enduml

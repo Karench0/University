@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+actor Пользователь as U
+participant Program as P
+participant ArticleDirector as D
+participant XmlArticleBuilder as B
+participant Article as A
+U -> P : вход.txt, выход.xml
+P -> D : ConvertFile(input)
+D -> D : ReadAllLines, CalculateHash(text)
+alt хеш совпал
+ D -> B : Reset()
+ B -> A : new Article()
+ D -> B : BuildTitle(title)
+ D -> B : BuildAuthors(authors)
+ D -> B : BuildText(text)
+ D -> B : BuildHash(hash)
+ D -> B : GetResult()
+ B --> D : Article
+ D --> P : Article
+ P -> A : Save(output)
+else неверный хеш
+ D --> P : FormatException
+ P --> U : сообщение об ошибке
+end
+@enduml

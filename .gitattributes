@@ -1,0 +1,9 @@
+# Documents and images must be stored byte-for-byte
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.docx binary
+*.xlsx binary
+*.zip binary
+*.exe binary

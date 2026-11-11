@@ -1,0 +1,44 @@
+[
+  {
+    "lab": 3,
+    "project": "ArticleBuilder",
+    "build": 0,
+    "tests": 11,
+    "demo": 0
+  },
+  {
+    "lab": 3,
+    "project": "CinemaFactory",
+    "build": 0,
+    "tests": 19,
+    "demo": 0
+  },
+  {
+    "lab": 3,
+    "project": "TetrisFactory",
+    "build": 0,
+    "tests": 14,
+    "demo": 0
+  },
+  {
+    "lab": 4,
+    "project": "StructuralClient",
+    "build": 0,
+    "tests": 36,
+    "demo": 0
+  },
+  {
+    "lab": 5,
+    "project": "ElevatorClient",
+    "build": 0,
+    "tests": 45,
+    "demo": 0
+  },
+  {
+    "lab": 6,
+    "project": "ElevatorMvc",
+    "build": 0,
+    "tests": 15,
+    "demo": 0
+  }
+]

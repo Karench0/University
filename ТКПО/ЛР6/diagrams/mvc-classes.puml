@@ -1,0 +1,55 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+class ElevatorController {
+ -model : ElevatorModel
+ +Execute(command) : string
+}
+class Observable {
+ -observers : List<IObserver>
+ +AddObserver(observer)
+ +RemoveObserver(observer)
+ #NotifyUpdate()
+}
+interface IObserver {
+ +Update()
+}
+class ElevatorModel {
+ +CurrentFloor : int
+ +Cargo : double
+ +StateName : string
+ +Call(floor)
+ +Load(mass)
+ +Unload(mass)
+ +RestorePower()
+ +Advance()
+}
+class Elevator <<Model core>> {
+ +Changed : event Action
+}
+class CompactView {
+ +Update()
+}
+class DetailView {
+ +Update()
+}
+Observable <|-- ElevatorModel
+Observable o-- "0..*" IObserver : подписки
+IObserver <|.. CompactView
+IObserver <|.. DetailView
+ElevatorController --> ElevatorModel
+ElevatorModel *-- Elevator
+CompactView --> ElevatorModel : читает
+DetailView --> ElevatorModel : читает
+Elevator ..> ElevatorModel : Changed -> NotifyUpdate
+note bottom of ElevatorController
+Выбирает команду; не хранит
+этаж, груз и состояние.
+end note
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+class ArticleDirector {
+ -builder : IArticleBuilder
+ +ConvertFile(input) : Article
+ +{static} CalculateHash(text) : string
+}
+interface IArticleBuilder {
+ +Reset()
+ +BuildTitle(title)
+ +BuildAuthors(authors)
+ +BuildText(text)
+ +BuildHash(hash)
+ +GetResult() : Article
+}
+class XmlArticleBuilder
+class Article {
+ +Document : XDocument
+ +Save(path)
+}
+ArticleDirector o-- IArticleBuilder : использует
+IArticleBuilder <|.. XmlArticleBuilder
+XmlArticleBuilder *-- Article : создаёт
+ArticleDirector ..> Article : возвращает
+@enduml

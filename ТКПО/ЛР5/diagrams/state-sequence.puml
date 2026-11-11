@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+participant Program as P
+participant Elevator as E
+participant IdleState as I
+participant MovingState as M
+participant NoPowerState as N
+P -> E : Call(3)
+E -> I : Call(e, 3)
+I -> E : Start(3)
+E -> E : SetState(new MovingState(), ...)
+E -> E : Changed.Invoke()
+P -> E : Advance()
+E -> M : Advance(e)
+M -> E : MoveOneFloor()
+E -> E : random.NextDouble() < probability
+E -> E : SetState(new NoPowerState(), ...)
+E -> E : Changed.Invoke()
+P -> E : RestorePower()
+E -> N : RestorePower(e)
+N -> E : Resume()
+E -> E : SetState(new MovingState(), ...)
+E -> E : Changed.Invoke()
+@enduml

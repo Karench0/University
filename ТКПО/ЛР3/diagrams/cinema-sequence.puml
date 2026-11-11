@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+actor Пользователь as U
+participant Program as P
+participant Rental as R
+participant EnglishFactory as F
+participant EnglishAudio as A
+participant EnglishSubtitles as S
+U -> P : audio en
+P -> R : SetAudioLanguage("en")
+R -> R : SetLanguage("en")
+R -> F : new EnglishFactory()
+R -> F : CreateAudio(Film)
+F -> A : new EnglishAudio(Film)
+F --> R : IAudioTrack
+R -> F : CreateSubtitles(Film)
+F -> S : new EnglishSubtitles(Film)
+F --> R : ISubtitles
+P -> R : ToString()
+R --> P : фильм + две дорожки en
+note over R
+SetSubtitleLanguage("en") вызывает
+тот же SetLanguage("en").
+end note
+@enduml

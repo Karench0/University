@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  CinemaFactory -> C:\Users\Karen\Documents\ChatGPT\Политех\ТКПО\ЛР3\src\CinemaFactory\bin\Release\net10.0\CinemaFactory.dll
+  TetrisFactory -> C:\Users\Karen\Documents\ChatGPT\Политех\ТКПО\ЛР3\src\TetrisFactory\bin\Release\net10.0\TetrisFactory.dll
+  ArticleBuilder -> C:\Users\Karen\Documents\ChatGPT\Политех\ТКПО\ЛР3\src\ArticleBuilder\bin\Release\net10.0\ArticleBuilder.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.98

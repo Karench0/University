@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+hide empty members
+class GasCylinder {
+ #Volume : double
+ #Mass : double
+ #Molar : double
+ +GetPressure(T : int) : double
+ +AmountOfMatter() : double
+ +ToString() : string
+}
+interface IGasTarget {
+ +ModifVolume(dV : double)
+ +GetDp(T0 : int, T1 : int) : double
+ +Passport() : string
+}
+class GasAdapter {
+ +ModifVolume(dV)
+ +GetDp(T0, T1) : double
+ +Passport() : string
+}
+class Program <<client>>
+GasCylinder <|-- GasAdapter
+IGasTarget <|.. GasAdapter
+Program ..> IGasTarget
+note bottom of GasAdapter
+Наследует защищённые поля;
+не хранит отдельный GasCylinder.
+end note
+@enduml
