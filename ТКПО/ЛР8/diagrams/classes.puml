@@ -1,0 +1,50 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+hide empty members
+class Encyclopedia {
+  -records : IPerson[]
+  -strategy : IRecordFormat
+  +Decorate(number, wrap)
+  +Write(output)
+}
+interface IPerson <<Component>> {
+  +Read(input)
+  +Copy() : IPerson
+  +Describe() : string
+}
+class Person {
+  +Name : string
+  +Activity : string
+  +Description : string
+}
+class Painter <<ConcreteComponent>>
+class Writer <<ConcreteComponent>>
+abstract class PersonDecorator <<Decorator>> {
+  #inner : IPerson
+}
+class LifeYears {
+  +BirthYear : int
+  +DeathYear : int
+}
+class MajorWork {
+  +WorkTitle : string
+}
+interface IRecordFormat <<Strategy>>
+class TextFormat
+class HtmlFormat
+Encyclopedia *-- "0..*" IPerson : records
+Encyclopedia --> "1" IRecordFormat : strategy
+IPerson <|.. Person
+IPerson <|.. PersonDecorator
+Person <|-- Painter
+Person <|-- Writer
+PersonDecorator --> "1" IPerson : inner
+PersonDecorator <|-- LifeYears
+PersonDecorator <|-- MajorWork
+IRecordFormat <|.. TextFormat
+IRecordFormat <|.. HtmlFormat
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 160
+actor "Пользователь" as User
+participant Program
+participant Encyclopedia as Book
+participant "strategy : HtmlFormat" as Format
+participant "record : Person" as Record
+participant "output : TextWriter" as Out
+User -> Program : html
+Program -> Book : SetStrategy(new HtmlFormat())
+Program -> Book : Write(output)
+activate Book
+Book -> Format : FormatTitle(title)
+Format --> Book : заголовок HTML
+Book -> Out : WriteLine(заголовок)
+loop для каждой записи
+  Book -> Record : Describe()
+  Record --> Book : описание с категорией
+  Book -> Format : FormatRecord(описание)
+  Format --> Book : абзац HTML
+  Book -> Out : WriteLine(абзац)
+end
+deactivate Book
+@enduml

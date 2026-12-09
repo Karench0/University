@@ -1,0 +1,40 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+hide empty members
+class Encyclopedia <<Context>> {
+  +Title : string
+  +Year : int
+  -records : Person[]
+  -strategy : IRecordFormat
+  +Read(input)
+  +Add(record)
+  +SetStrategy(format)
+  +Write(output)
+}
+class Person {
+  +Name : string
+  +Activity : string
+  +Description : string
+  +Read(input)
+  +Copy() : Person
+  +Describe() : string
+}
+class Painter
+class Writer
+interface IRecordFormat <<Strategy>> {
+  +FormatTitle(title) : string
+  +FormatRecord(description) : string
+}
+class TextFormat
+class HtmlFormat
+Encyclopedia *-- "0..*" Person : records
+Encyclopedia --> "1" IRecordFormat : strategy
+Person <|-- Painter
+Person <|-- Writer
+IRecordFormat <|.. TextFormat
+IRecordFormat <|.. HtmlFormat
+@enduml

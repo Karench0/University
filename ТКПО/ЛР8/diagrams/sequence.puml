@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 160
+actor "Пользователь" as User
+participant Program
+participant Encyclopedia as Book
+participant MajorWork as Work
+participant LifeYears as Years
+participant Painter
+participant TextFormat as Format
+User -> Program : years (2, 1817, 1900)
+Program -> Book : Decorate(2, wrap)
+Book -> Years : new LifeYears(запись, 1817, 1900)
+Book -> Book : сохранить Years в records[1]
+User -> Program : work (2, Девятый вал)
+Program -> Book : Decorate(2, wrap)
+Book -> Work : new MajorWork(Years, название)
+Book -> Book : сохранить Work в records[1]
+User -> Program : text
+Program -> Book : SetStrategy(new TextFormat())
+Program -> Book : Write(output)
+group запись № 2
+  Book -> Work : Describe()
+  Work -> Years : Describe()
+  Years -> Painter : Describe()
+  Painter --> Years : описание живописца
+  Years --> Work : описание и годы жизни
+  Work --> Book : описание, годы жизни и произведение
+  Book -> Format : FormatRecord(описание с номером)
+  Format --> Book : строка для вывода
+end
+@enduml

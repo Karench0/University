@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 160
+[*] --> Active
+state "Работа приложения" as Active {
+  state "Текстовый формат" as Text
+  state "HTML-формат" as Html
+  [*] --> Text
+  Text : entry / вывести текст
+  Html : entry / вывести HTML
+  Text : text / вывести текст
+  Html : html / вывести HTML
+  Text -right-> Html : html
+  Html -left-> Text : text
+}
+Active : add / добавить запись
+Active : edit / изменить данные тома
+Active --> [*] : exit или конец ввода
+@enduml
