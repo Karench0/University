@@ -1,0 +1,68 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+hide empty members
+class Encyclopedia <<Originator>> {
+  +Title : string
+  +Year : int
+  +Add(person) : string
+  +Save() : Snapshot
+  +Restore(snapshot)
+  +Write(output)
+}
+class Snapshot <<Memento>> {
+  -title : string
+  -year : int
+  -root : Group
+  -strategy : IRecordFormat
+}
+abstract class Entry <<Component>> {
+  +Write(format, output, depth)
+  +Copy() : Entry
+}
+class Group <<Composite>> {
+  +Name : string
+  -children : List<Entry>
+  +Add(entry)
+  +FindGroup(path) : Group
+}
+class Person <<Leaf>> {
+  +Name : string
+  +Activity : string
+  +Description : string
+}
+class Painter
+class Writer
+abstract class PersonHandler <<Handler>> {
+  -next : PersonHandler
+  +Handle(root, person) : string
+  #Accepts(person) : bool
+  #SectionPath : string[]
+}
+class PainterHandler
+class WriterHandler
+class GeneralHandler
+interface IRecordFormat <<Strategy>>
+class TextFormat
+class HtmlFormat
+Encyclopedia *-- Group : root
+Encyclopedia ..> Snapshot : Save / Restore
+Snapshot *-- Group : копия дерева
+Encyclopedia --> IRecordFormat : strategy
+Encyclopedia --> PersonHandler : начало цепочки
+Group *-- "0..*" Entry : children
+Entry <|-- Group
+Entry <|-- Person
+Person <|-- Painter
+Person <|-- Writer
+PersonHandler --> "0..1" PersonHandler : next
+PersonHandler <|-- PainterHandler
+PersonHandler <|-- WriterHandler
+PersonHandler <|-- GeneralHandler
+IRecordFormat <|.. TextFormat
+IRecordFormat <|.. HtmlFormat
+@enduml

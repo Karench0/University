@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 160
+participant "Program\n(хранитель)" as Program
+participant Encyclopedia as Book
+participant "saved : Snapshot" as Saved
+participant PainterHandler as Painter
+participant WriterHandler as Writer
+participant "root : Group" as Tree
+participant "section : Group" as Section
+Program -> Book : Save()
+Book -> Saved : new Snapshot(this)
+Saved -> Tree : Copy()
+Tree -> Tree : копировать потомков
+Tree --> Saved : копия дерева
+Book --> Program : saved
+Program -> Book : Add(писатель)
+Book -> Painter : Handle(root, писатель)
+Painter -> Writer : Handle(root, писатель)
+Writer -> Tree : FindGroup(путь)
+Tree --> Writer : раздел Литература
+Writer -> Section : Add(писатель)
+Section -> Section : копировать запись
+Book --> Program : Литература
+Program -> Book : Restore(saved)
+Book -> Saved : ApplyTo(this)
+Saved -> Saved : проверить владельца\nи скопировать дерево
+Saved -> Book : восстановить состояние
+Program -> Book : Write(output)
+Book -> Tree : Write(strategy, output, 0)
+Tree -> Tree : вывести дочерние элементы
+@enduml
